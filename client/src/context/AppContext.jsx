@@ -14,19 +14,22 @@ export const AppContextProvider = (props) => {
 
     const [jobs, setJobs] = useState([])
 
-//Function to fetch jobs
-const fetchJobs = async () => {
-setJobs(jobsData)
-}
+    const [showRecruiterLogin, setShowRecruiterLogin] = useState(false)
 
-useEffect(() =>{
-    fetchJobs()
-},[])
+    //Function to fetch jobs
+    const fetchJobs = async () => {
+        setJobs(jobsData)
+    }
+
+    useEffect(() => {
+        fetchJobs()
+    }, [])
 
     const value = {
         searchFilter, setSearchFilter,
         isSearched, setIsSearched,
-        jobs, setJobs
+        jobs, setJobs,
+        showRecruiterLogin, setShowRecruiterLogin,
     }
     return (<AppContext.Provider value={value}>
         {props.children}

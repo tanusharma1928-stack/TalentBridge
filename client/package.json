@@ -12,6 +12,7 @@
   "dependencies": {
     "@clerk/react": "^6.22.4",
     "@tailwindcss/vite": "^4.3.5",
+    "moment": "^2.31.0",
     "quill": "^2.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
