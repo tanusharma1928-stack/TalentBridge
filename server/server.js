@@ -12,6 +12,8 @@ const app = express()
 //Connect to database
 await connectDB()
 
+app.post("/webhooks",  express.raw({ type: 'application/json' }), clerkWebhooks)
+
 // Middlewares
 app.use(cors())
 app.use(express.json())
@@ -27,7 +29,6 @@ app.get("/debug-sentry", function mainHandler(req, res) {
   throw new Error("My first Sentry error!");
 });
 
-app.post("/webhooks",  express.raw({ type: 'application/json' }), clerkWebhooks)
 
 
 // Port

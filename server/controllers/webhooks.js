@@ -9,16 +9,22 @@ export const clerkWebhooks = async (req, res) => {
         const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET)
 
          const payload = req.body 
+         console.log("Is Buffer:", Buffer.isBuffer(payload))
 
         //Verifying Headers
-        await whook.verify(payload, {
-            "svix-id": req.headers["svix-id"],
-            "svix-timestamp": req.headers["svix-timestamp"],
-            "svix-signature": req.headers["svix-signature"]
-        })
-
+        // await whook.verify(payload, {
+        //     "svix-id": req.headers["svix-id"],
+        //     "svix-timestamp": req.headers["svix-timestamp"],
+        //     "svix-signature": req.headers["svix-signature"]
+        // })
+const evt = whook.verify(payload, {
+    "svix-id": req.headers["svix-id"],
+    "svix-timestamp": req.headers["svix-timestamp"],
+    "svix-signature": req.headers["svix-signature"]
+})
         // Getting Data from request body
-        const { data, type } = JSON.parse(payload.toString())
+        // const { data, type } = JSON.parse(payload.toString())
+        const { data, type } = evt
 
         //Switch Cases fro different Events
         switch (type) {
