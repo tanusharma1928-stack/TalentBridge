@@ -8,15 +8,17 @@ export const clerkWebhooks = async (req, res) => {
         //Create a Svix instance with clerk webhook secret
         const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET)
 
+         const payload = req.body 
+
         //Verifying Headers
-        await whook.verify(JSON.stringify(req.body), {
+        await whook.verify(payload, {
             "svix-id": req.headers["svix-id"],
             "svix-timestamp": req.headers["svix-timestamp"],
             "svix-signature": req.headers["svix-signature"]
         })
 
         // Getting Data from request body
-        const { data, type } = req.body
+        const { data, type } = JSON.parse(payload.toString())
 
         //Switch Cases fro different Events
         switch (type) {
@@ -30,34 +32,43 @@ export const clerkWebhooks = async (req, res) => {
                     resume: ''
                 }
                 await User.create(userData)
-                res.json({})
-                break;
+               return res.status(200).json({ success: true })
+              
             }
 
             case 'user.updated': {
                 const userData = {
 
                     email: data.email_addresses[0].email_address,
-                    name: data.first_name + " " + data.last_name,
+                    //name: data.first_name + " " + data.last_name,
+                      name: `${data.first_name || ''} ${data.last_name || ''}`.trim(),
                     image: data.image_url,
 
                 }
                 await User.findByIdAndUpdate(data.id, userData)
-                res.json({})
-                break;
+                 return res.status(200).json({ success: true })
+                // res.json({})
+                // break;
             }
 
             case 'user.deleted': {
                 await User.findByIdAndDelete(data.id)
-                res.json({})
-                break;
+                return res.status(200).json({ success: true })
+                // res.json({})
+                // break;
             }
             default:
-                break;
+                 return res.status(200).json({ success: true })
+                // break;
         }
 
     } catch (error) {
-        console.log(error.message);
-        res.json({ success: false, message: 'Webhooks Error' })
+        // console.log(error.message);
+        // res.json({ success: false, message: 'Webhooks Error'
+             console.error("Webhook Error:", error)
+        return res.status(400).json({
+            success: false,
+            message: error.message
+        })
     }
 }
